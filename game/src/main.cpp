@@ -207,53 +207,53 @@ void AppInitColliderTest(ColliderTest* collider_test)
 void AppInitForces(Forces* forces)
 {
     {
-        Entity p{};
-        p.pos = { 400.0f, 600.0f };
-        p.color = GRAY;
+        Entity plane{};
+        plane.pos = { 400.0f, 600.0f };
+        plane.color = GRAY;
 
-        p.collider.type = COLLIDER_TYPE_PLANE;
-        p.collider.plane.normal = Vector2Rotate(Vector2UnitX, -60.0f * DEG2RAD);
+        plane.collider.type = COLLIDER_TYPE_PLANE;
+        plane.collider.plane.normal = Vector2Rotate(Vector2UnitX, -60.0f * DEG2RAD);
 
-        forces->entities.push_back(p);
+        forces->entities.push_back(plane);
     }
 
     {
-        Entity l{};
-        l.pos = { GetScreenWidth() * 0.25f, GetScreenHeight() * 0.5f };
+        Entity light{};
+        light.pos = { GetScreenWidth() * 0.25f, GetScreenHeight() * 0.5f };
 
-        l.gravity_scale = 1.0f;
-        l.mass_inverse = 1.0f / 1.0f;
+        light.gravity_scale = 1.0f;
+        light.mass_inverse = 1.0f / 1.0f;
 
-        l.collider.type = COLLIDER_TYPE_CIRCLE;
-        l.collider.circle.radius = 20.0f;
+        light.collider.type = COLLIDER_TYPE_CIRCLE;
+        light.collider.circle.radius = 20.0f;
 
-        forces->entities.push_back(l);
+        forces->entities.push_back(light);
     }
 
     {
-        Entity m{};
-        m.pos = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
+        Entity medium{};
+        medium.pos = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
 
-        m.gravity_scale = 1.0f;
-        m.mass_inverse = 1.0f / 2.0f;
+        medium.gravity_scale = 1.0f;
+        medium.mass_inverse = 1.0f / 2.0f;
 
-        m.collider.type = COLLIDER_TYPE_CIRCLE;
-        m.collider.circle.radius = 20.0f;
+        medium.collider.type = COLLIDER_TYPE_CIRCLE;
+        medium.collider.circle.radius = 20.0f;
 
-        forces->entities.push_back(m);
+        forces->entities.push_back(medium);
     }
 
     {
-        Entity h{};
-        h.pos = { GetScreenWidth() * 0.75f, GetScreenHeight() * 0.5f };
+        Entity heavy{};
+        heavy.pos = { GetScreenWidth() * 0.75f, GetScreenHeight() * 0.5f };
 
-        h.gravity_scale = 1.0f;
-        h.mass_inverse = 1.0f / 5.0f;
+        heavy.gravity_scale = 1.0f;
+        heavy.mass_inverse = 1.0f / 5.0f;
 
-        h.collider.type = COLLIDER_TYPE_CIRCLE;
-        h.collider.circle.radius = 20.0f;
+        heavy.collider.type = COLLIDER_TYPE_CIRCLE;
+        heavy.collider.circle.radius = 20.0f;
 
-        forces->entities.push_back(h);
+        forces->entities.push_back(heavy);
     }
 
     Vector2 launch_force = Vector2UnitY * -10000.0f;
