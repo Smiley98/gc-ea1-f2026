@@ -30,7 +30,7 @@ std::vector<EntityHit> WorldDetectCollisions(const std::vector<Entity>& entities
                 }
 
                 // We want our MTV to point FROM B TO A, so ensure that's the case:
-                Vector2 ba = a.pos - b.pos;
+                Vector2 ba = hit.a->pos - hit.b->pos;
                 if (Vector2DotProduct(ba, mtv) < 0.0f)
                 {
                     mtv *= -1.0f;
@@ -46,6 +46,12 @@ std::vector<EntityHit> WorldDetectCollisions(const std::vector<Entity>& entities
 
 void WorldResolveCollisions(std::vector<EntityHit> hits)
 {
+    for (EntityHit hit : hits)
+    {
+        // Insert Lab 8 code here
+    }
+
+    // Apply the MTV regardless of the physics-resolution to prevent tunnelling
     for (EntityHit hit : hits)
     {
         if (!EntityIsStatic(*hit.b))

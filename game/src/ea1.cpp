@@ -64,10 +64,13 @@ struct Entity
 {
     Vector2 pos;
     Vector2 vel;
-    Vector2 force
-        ;
+    Vector2 force;
+
     float gravity_scale;
     float mass_inverse;
+    float coeff_restitution;
+    float coeff_friction;
+
     Color color;
 
     EntityType type;

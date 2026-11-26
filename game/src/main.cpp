@@ -214,6 +214,7 @@ void AppInitForces(Forces* forces)
         plane.color = GRAY;
 
         plane.collider.type = COLLIDER_TYPE_PLANE;
+        //plane.collider.plane.normal = Vector2UnitY * -1.0f;
         plane.collider.plane.normal = Vector2Rotate(Vector2UnitX, -60.0f * DEG2RAD);
 
         forces->entities.push_back(plane);
@@ -222,13 +223,13 @@ void AppInitForces(Forces* forces)
     {
         Entity light{};
         light.pos = { GetScreenWidth() * 0.25f, GetScreenHeight() * 0.5f };
-
+    
         light.gravity_scale = 1.0f;
         light.mass_inverse = 1.0f / 1.0f;
-
+    
         light.collider.type = COLLIDER_TYPE_CIRCLE;
         light.collider.circle.radius = 20.0f;
-
+    
         forces->entities.push_back(light);
     }
 
@@ -248,13 +249,13 @@ void AppInitForces(Forces* forces)
     {
         Entity heavy{};
         heavy.pos = { GetScreenWidth() * 0.75f, GetScreenHeight() * 0.5f };
-
+    
         heavy.gravity_scale = 1.0f;
         heavy.mass_inverse = 1.0f / 5.0f;
-
+    
         heavy.collider.type = COLLIDER_TYPE_CIRCLE;
         heavy.collider.circle.radius = 20.0f;
-
+    
         forces->entities.push_back(heavy);
     }
 
