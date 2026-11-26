@@ -217,6 +217,9 @@ void AppInitForces(Forces* forces)
     m = {};
     h = {};
 
+    l.collider.type = m.collider.type = h.collider.type = COLLIDER_TYPE_CIRCLE;
+    l.collider.circle.radius = m.collider.circle.radius = h.collider.circle.radius = 20.0f;
+
     l.pos = { GetScreenWidth() * 0.25f, GetScreenHeight() * 0.5f };
     l.gravity_scale = 1.0f;
     l.mass_inverse = 1.0f / 1.0f;
@@ -238,8 +241,7 @@ void AppInitForces(Forces* forces)
     p.color = GRAY;
 
     p.collider.type = COLLIDER_TYPE_PLANE;
-    p.collider.plane.normal = Vector2UnitY * -1.0f;
-    
+    p.collider.plane.normal = Vector2Rotate(Vector2UnitX, -60.0f * DEG2RAD);
 }
 
 void AppUpdateColliderTest(ColliderTest* test)
@@ -263,6 +265,12 @@ void AppUpdateForces(Forces* forces)
     EntityUpdate(forces->light, dt);
     EntityUpdate(forces->medium, dt);
     EntityUpdate(forces->heavy, dt);
+
+    Vector2 mtv = Vector2Zeros;
+    Entity& l = forces->light;
+    Entity& p = forces->plane;
+    bool collision = HitTestCirclePlane(l.pos, l.collider.circle.radius, p.pos, p.collider.plane.normal, &mtv);
+    p.color = collision ? RED : GREEN;
 }
 
 void AppDrawBallPit(const BallPit& ball_pit)

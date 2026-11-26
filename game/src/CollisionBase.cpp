@@ -67,6 +67,19 @@ bool HitTestCapsuleAABB(Vector2 pos_capsule, float radius_capsule, float half_le
     return collision;
 }
 
+// MTV resolves A from B (points from B to A)
+bool HitTestCirclePlane(Vector2 pos_circle, float radius, Vector2 pos_plane, Vector2 normal, Vector2* mtv)
+{
+    Vector2 to_circle = pos_circle - pos_plane;
+    float proj = Vector2DotProduct(to_circle, normal);
+    bool collision = proj <= radius;
+    if (collision && mtv != nullptr)
+    {
+
+    }
+    return collision;
+}
+
 ///////////////////////////////
 // Primitive functions end ////
 ///////////////////////////////
