@@ -75,7 +75,7 @@ bool HitTestCirclePlane(Vector2 pos_circle, float radius, Vector2 pos_plane, Vec
     bool collision = proj <= radius;
     if (collision && mtv != nullptr)
     {
-
+        *mtv = normal * (radius - proj);
     }
     return collision;
 }

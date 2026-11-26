@@ -271,6 +271,7 @@ void AppUpdateForces(Forces* forces)
     Entity& p = forces->plane;
     bool collision = HitTestCirclePlane(l.pos, l.collider.circle.radius, p.pos, p.collider.plane.normal, &mtv);
     p.color = collision ? RED : GREEN;
+    l.pos += mtv;
 }
 
 void AppDrawBallPit(const BallPit& ball_pit)
