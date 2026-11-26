@@ -22,7 +22,8 @@ enum ColliderType
     COLLIDER_TYPE_NONE,
     COLLIDER_TYPE_CIRCLE,
     COLLIDER_TYPE_AABB,
-    COLLIDER_TYPE_CAPSULE
+    COLLIDER_TYPE_CAPSULE,
+    COLLIDER_TYPE_PLANE
 };
 
 struct CircleCollider
@@ -42,6 +43,11 @@ struct CapsuleCollider
     Vector2 direction;
 };
 
+struct PlaneCollider
+{
+    Vector2 normal;
+};
+
 struct Collider
 {
     ColliderType type;
@@ -50,6 +56,7 @@ struct Collider
         CircleCollider circle;
         AABBCollider aabb;
         CapsuleCollider capsule;
+        PlaneCollider plane;
     };
 };
 

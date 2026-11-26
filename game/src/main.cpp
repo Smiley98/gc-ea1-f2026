@@ -9,7 +9,8 @@ enum AppState
 
 struct BallPit
 {
-    std::vector<Entity> balls;
+    std::vector<Entity> entities;
+    // TODO -- test plane in isolation, then integrate into ball pit
 };
 
 struct ColliderTest
@@ -25,6 +26,8 @@ struct Forces
     Entity light;
     Entity medium;
     Entity heavy;
+
+    Entity plane;
 };
 
 void AppInitBallPit(BallPit* ball_pit);
@@ -109,7 +112,7 @@ int main()
 
 void AppUpdateBallPit(BallPit* ball_pit)
 {
-    std::vector<Entity>& balls = ball_pit->balls;
+    std::vector<Entity>& balls = ball_pit->entities;
 
     float dt = GetFrameTime();
     static float spawn_timer = 0.0f;
@@ -177,8 +180,12 @@ void AppUpdateBallPit(BallPit* ball_pit)
 
 void AppInitBallPit(BallPit* ball_pit)
 {
-    ball_pit->balls.reserve(128);
-    ball_pit->balls.clear();
+    ball_pit->entities.reserve(128);
+    ball_pit->entities.clear();
+
+    //{
+    //    Entity left;
+    //}
 }
 
 void AppInitColliderTest(ColliderTest* collider_test)
@@ -224,6 +231,15 @@ void AppInitForces(Forces* forces)
 
     Vector2 launch_force = Vector2UnitY * -10000.0f;
     l.force = m.force = h.force = launch_force;
+
+    Entity& p = forces->plane;
+    p = {};
+    p.pos = { 400.0f, 600.0f };
+    p.color = GRAY;
+
+    p.collider.type = COLLIDER_TYPE_PLANE;
+    p.collider.plane.normal = Vector2UnitY * -1.0f;
+    
 }
 
 void AppUpdateColliderTest(ColliderTest* test)
@@ -252,10 +268,10 @@ void AppUpdateForces(Forces* forces)
 void AppDrawBallPit(const BallPit& ball_pit)
 {
     ClearBackground(WHITE);
-    for (const Entity& ball : ball_pit.balls)
+    for (const Entity& ball : ball_pit.entities)
         DrawCollider(ball.pos, ball.collider, ball.color);
-    if (!ball_pit.balls.empty())
-        DrawText(TextFormat("%i", ball_pit.balls.size()), 10, 10, 20, ball_pit.balls.back().color);
+    if (!ball_pit.entities.empty())
+        DrawText(TextFormat("%i", ball_pit.entities.size()), 10, 10, 20, ball_pit.entities.back().color);
     DrawFPS(720, 5);
 }
 
@@ -265,6 +281,7 @@ void AppDrawForces(const Forces& forces)
     DrawCircleV(forces.light.pos, 20.0f, GREEN);
     DrawCircleV(forces.medium.pos, 20.0f, GREEN);
     DrawCircleV(forces.heavy.pos, 20.0f, GREEN);
+    DrawCollider(forces.plane.pos, forces.plane.collider, forces.plane.color);
 }
 
 void AppReset(int state, ColliderTest* collider_test, BallPit* ball_pit, Forces* forces)

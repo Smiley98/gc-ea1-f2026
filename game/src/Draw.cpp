@@ -23,6 +23,13 @@ void DrawCapsuleCollider(Vector2 position, CapsuleCollider collider, Color color
     DrawCircleV(bot, collider.radius * 0.25f, MAGENTA);
 }
 
+void DrawPlaneCollider(Vector2 position, PlaneCollider collider, Color color)
+{
+    Vector2 perp = { -collider.normal.y, collider.normal.x };
+    DrawLineEx(position - perp * 1000.0f, position + perp * 1000.0f, 2.0f, color);
+    DrawLineEx(position, position + collider.normal * 50.0f, 2.0f, SKYBLUE);
+}
+
 void DrawCollider(Vector2 position, Collider collider, Color color)
 {
     switch (collider.type)
@@ -37,6 +44,10 @@ void DrawCollider(Vector2 position, Collider collider, Color color)
 
     case COLLIDER_TYPE_CAPSULE:
         DrawCapsuleCollider(position, collider.capsule, color);
+        break;
+
+    case COLLIDER_TYPE_PLANE:
+        DrawPlaneCollider(position, collider.plane, color);
         break;
     }
 }
