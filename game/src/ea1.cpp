@@ -77,9 +77,17 @@ struct Entity
     bool collision;
 };
 
+struct EntityHit
+{
+    Entity* a;
+    Entity* b;
+    Vector2 mtv;
+};
+
 #include "Math.cpp"
 #include "Geometry.cpp"
 #include "CollisionBase.cpp"
 #include "Collision.cpp"
 #include "Entity.cpp"
 #include "Draw.cpp"
+#include "World.cpp"

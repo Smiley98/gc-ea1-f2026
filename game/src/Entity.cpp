@@ -7,3 +7,8 @@ void EntityUpdate(Entity& entity, float dt)
     entity.pos += entity.vel * dt;
     entity.force = Vector2Zeros;
 }
+
+inline bool EntityIsStatic(Entity e)
+{
+    return e.mass_inverse <= EPSILON;
+}

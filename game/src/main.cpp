@@ -206,6 +206,8 @@ void AppInitColliderTest(ColliderTest* collider_test)
 
 void AppInitForces(Forces* forces)
 {
+    forces->entities.clear();
+
     {
         Entity plane{};
         plane.pos = { 400.0f, 600.0f };
@@ -285,22 +287,8 @@ void AppUpdateForces(Forces* forces)
         EntityUpdate(e, dt);
     }
 
-    for (size_t i = 0; i < forces->entities.size(); i++)
-    {
-        for (size_t j = i + 1; j < forces->entities.size(); j++)
-        {
-            Entity& a = forces->entities[i];
-            Entity& b = forces->entities[j];
-
-            Vector2 mtv = Vector2Zeros;
-            CollisionFunc func = COLLISION_TABLE[a.collider.type][b.collider.type];
-            bool collision = func(a.pos, a.collider, b.pos, b.collider, &mtv);
-
-            a.pos += mtv;
-            a.collision |= collision;
-            b.collision |= collision;
-        }
-    }
+    std::vector<EntityHit> hits = WorldDetectCollisions(forces->entities);
+    WorldResolveCollisions(hits);
 }
 
 void AppDrawBallPit(const BallPit& ball_pit)
