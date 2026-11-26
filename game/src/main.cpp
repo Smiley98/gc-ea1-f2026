@@ -23,11 +23,7 @@ struct ColliderTest
 
 struct Forces
 {
-    Entity light;
-    Entity medium;
-    Entity heavy;
-
-    Entity plane;
+    std::vector<Entity> entities;
 };
 
 void AppInitBallPit(BallPit* ball_pit);
@@ -210,38 +206,59 @@ void AppInitColliderTest(ColliderTest* collider_test)
 
 void AppInitForces(Forces* forces)
 {
-    Entity& l = forces->light;
-    Entity& m = forces->medium;
-    Entity& h = forces->heavy;
-    l = {};
-    m = {};
-    h = {};
+    {
+        Entity l{};
+        l.pos = { GetScreenWidth() * 0.25f, GetScreenHeight() * 0.5f };
 
-    l.collider.type = m.collider.type = h.collider.type = COLLIDER_TYPE_CIRCLE;
-    l.collider.circle.radius = m.collider.circle.radius = h.collider.circle.radius = 20.0f;
+        l.gravity_scale = 1.0f;
+        l.mass_inverse = 1.0f / 1.0f;
 
-    l.pos = { GetScreenWidth() * 0.25f, GetScreenHeight() * 0.5f };
-    l.gravity_scale = 1.0f;
-    l.mass_inverse = 1.0f / 1.0f;
+        l.collider.type = COLLIDER_TYPE_CIRCLE;
+        l.collider.circle.radius = 20.0f;
 
-    m.pos = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
-    m.gravity_scale = 1.0f;
-    m.mass_inverse = 1.0f / 2.0f;
+        forces->entities.push_back(l);
+    }
 
-    h.pos = { GetScreenWidth() * 0.75f, GetScreenHeight() * 0.5f };
-    h.gravity_scale = 1.0f;
-    h.mass_inverse = 1.0f / 5.0f;
+    {
+        Entity m{};
+        m.pos = { GetScreenWidth() * 0.5f, GetScreenHeight() * 0.5f };
+
+        m.gravity_scale = 1.0f;
+        m.mass_inverse = 1.0f / 2.0f;
+
+        m.collider.type = COLLIDER_TYPE_CIRCLE;
+        m.collider.circle.radius = 20.0f;
+
+        forces->entities.push_back(m);
+    }
+
+    {
+        Entity h{};
+        h.pos = { GetScreenWidth() * 0.75f, GetScreenHeight() * 0.5f };
+
+        h.gravity_scale = 1.0f;
+        h.mass_inverse = 1.0f / 5.0f;
+
+        h.collider.type = COLLIDER_TYPE_CIRCLE;
+        h.collider.circle.radius = 20.0f;
+
+        forces->entities.push_back(h);
+    }
+
+    {
+        Entity p{};
+        p.pos = { 400.0f, 600.0f };
+        p.color = GRAY;
+
+        p.collider.type = COLLIDER_TYPE_PLANE;
+        p.collider.plane.normal = Vector2Rotate(Vector2UnitX, -60.0f * DEG2RAD);
+
+        forces->entities.push_back(p);
+    }
 
     Vector2 launch_force = Vector2UnitY * -10000.0f;
-    l.force = m.force = h.force = launch_force;
-
-    Entity& p = forces->plane;
-    p = {};
-    p.pos = { 400.0f, 600.0f };
-    p.color = GRAY;
-
-    p.collider.type = COLLIDER_TYPE_PLANE;
-    p.collider.plane.normal = Vector2Rotate(Vector2UnitX, -60.0f * DEG2RAD);
+    for (Entity& entity : forces->entities)
+        entity.force = launch_force;
 }
 
 void AppUpdateColliderTest(ColliderTest* test)
@@ -262,16 +279,28 @@ void AppUpdateColliderTest(ColliderTest* test)
 void AppUpdateForces(Forces* forces)
 {
     float dt = GetFrameTime();
-    EntityUpdate(forces->light, dt);
-    EntityUpdate(forces->medium, dt);
-    EntityUpdate(forces->heavy, dt);
+    for (Entity& e : forces->entities)
+    {
+        e.collision = false;
+        EntityUpdate(e, dt);
+    }
 
-    Vector2 mtv = Vector2Zeros;
-    Entity& l = forces->light;
-    Entity& p = forces->plane;
-    bool collision = HitTestCirclePlane(l.pos, l.collider.circle.radius, p.pos, p.collider.plane.normal, &mtv);
-    p.color = collision ? RED : GREEN;
-    l.pos += mtv;
+    for (size_t i = 0; i < forces->entities.size(); i++)
+    {
+        for (size_t j = i + 1; j < forces->entities.size(); j++)
+        {
+            Entity& a = forces->entities[i];
+            Entity& b = forces->entities[j];
+
+            Vector2 mtv = Vector2Zeros;
+            CollisionFunc func = COLLISION_TABLE[a.collider.type][b.collider.type];
+            bool collision = func(a.pos, a.collider, b.pos, b.collider, &mtv);
+
+            a.pos += mtv;
+            a.collision |= collision;
+            b.collision |= collision;
+        }
+    }
 }
 
 void AppDrawBallPit(const BallPit& ball_pit)
@@ -287,10 +316,14 @@ void AppDrawBallPit(const BallPit& ball_pit)
 void AppDrawForces(const Forces& forces)
 {
     ClearBackground(WHITE);
-    DrawCircleV(forces.light.pos, 20.0f, GREEN);
-    DrawCircleV(forces.medium.pos, 20.0f, GREEN);
-    DrawCircleV(forces.heavy.pos, 20.0f, GREEN);
-    DrawCollider(forces.plane.pos, forces.plane.collider, forces.plane.color);
+    for (const Entity& e : forces.entities)
+    {
+        DrawCollider(e.pos, e.collider, e.collision ? RED : GREEN);
+    }
+    //DrawCircleV(forces.light.pos, 20.0f, GREEN);
+    //DrawCircleV(forces.medium.pos, 20.0f, GREEN);
+    //DrawCircleV(forces.heavy.pos, 20.0f, GREEN);
+    //DrawCollider(forces.plane.pos, forces.plane.collider, forces.plane.color);
 }
 
 void AppReset(int state, ColliderTest* collider_test, BallPit* ball_pit, Forces* forces)

@@ -74,6 +74,7 @@ struct Entity
     bool destroy;
 
     Collider collider;
+    bool collision;
 };
 
 #include "Math.cpp"
