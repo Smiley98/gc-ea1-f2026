@@ -207,6 +207,17 @@ void AppInitColliderTest(ColliderTest* collider_test)
 void AppInitForces(Forces* forces)
 {
     {
+        Entity p{};
+        p.pos = { 400.0f, 600.0f };
+        p.color = GRAY;
+
+        p.collider.type = COLLIDER_TYPE_PLANE;
+        p.collider.plane.normal = Vector2Rotate(Vector2UnitX, -60.0f * DEG2RAD);
+
+        forces->entities.push_back(p);
+    }
+
+    {
         Entity l{};
         l.pos = { GetScreenWidth() * 0.25f, GetScreenHeight() * 0.5f };
 
@@ -243,17 +254,6 @@ void AppInitForces(Forces* forces)
         h.collider.circle.radius = 20.0f;
 
         forces->entities.push_back(h);
-    }
-
-    {
-        Entity p{};
-        p.pos = { 400.0f, 600.0f };
-        p.color = GRAY;
-
-        p.collider.type = COLLIDER_TYPE_PLANE;
-        p.collider.plane.normal = Vector2Rotate(Vector2UnitX, -60.0f * DEG2RAD);
-
-        forces->entities.push_back(p);
     }
 
     Vector2 launch_force = Vector2UnitY * -10000.0f;
