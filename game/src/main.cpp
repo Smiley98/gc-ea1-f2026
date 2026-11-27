@@ -8,13 +8,7 @@ int main()
     InitWindow(800, 800, "Game");
     InitAudioDevice();
     SetTargetFPS(60);
-
-    int scene = 0;
-
-    float ball_radius = 20.0f;
-    Vector2 ball_pos = { 100.0f, 400.0f };
-    Vector2 ball_vel = Vector2UnitX * 250.0f;
-    Color ball_color = RED;
+    DisableCursor();
 
     Camera camera;
     camera.position = { 6.0f, 4.0f, 8.0f };
@@ -23,56 +17,84 @@ int main()
     camera.fovy = 90.0f;
     camera.projection = CAMERA_PERSPECTIVE;
 
-    //DisableCursor();
+    Mesh mesh = GenMeshCube(1.0f, 1.0f, 1.0f);
+    Material material = LoadMaterialDefault();
+    int scene = 0;
+
     while (!WindowShouldClose())
     {
-        // Update works better when calling DisableCursor() prior
-        //UpdateCamera(&camera, CAMERA_FREE);
+        UpdateCamera(&camera, CAMERA_FREE);
 
         if (IsKeyPressed(KEY_TAB))
         {
-            ++scene %= 6;
+            ++scene %= 10;
         }
 
-        float dt = GetFrameTime();
+        Matrix matrix = MatrixIdentity();
+        Color color = BLANK;
+
         if (scene == 0)
         {
-            ball_pos += ball_vel * dt;
-            if (ball_pos.x - ball_radius >= GetScreenWidth()) ball_pos.x = 0.0f;
+            matrix = MatrixTranslate(3.0f, 0.0f, 0.0f);
+            color = RED;
         }
         else if (scene == 1)
         {
-            ball_pos += ball_vel * dt;
-            if (ball_pos.y - ball_radius >= GetScreenHeight()) ball_pos.y = 0.0f;
+            matrix = MatrixTranslate(0.0f, 3.0f, 0.0f);
+            color = GREEN;
         }
         else if (scene == 2)
         {
-            ball_pos.x = 400.0f + sinf(GetTime()) * 300.0f;
-            ball_pos.y = 400.0f;
+            matrix = MatrixTranslate(0.0f, 0.0f, 3.0f);
+            color = BLUE;
         }
         else if (scene == 3)
         {
-            ball_pos.x = 400.0f;
-            ball_pos.y = 400.0f + sinf(GetTime()) * 300.0f;
+            matrix = MatrixRotateX(GetTime() * 100.0f * DEG2RAD);
+            color = RED;
         }
         else if (scene == 4)
         {
-            ball_pos.x = 400.0f + cosf(GetTime()) * 300.0f;
-            ball_pos.y = 400.0f + sinf(GetTime()) * 300.0f;
+            matrix = MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
+            color = GREEN;
         }
         else if (scene == 5)
         {
-            Vector2 next_pos = ball_pos + ball_vel * dt;
-            if (next_pos.x + ball_radius >= GetScreenWidth()  || next_pos.x - ball_radius <= 0.0f) ball_vel.x *= -1.0f;
-            if (next_pos.y + ball_radius >= GetScreenHeight() || next_pos.y - ball_radius <= 0.0f) ball_vel.y *= -1.0f;
-            ball_pos += ball_vel * dt;
+            matrix = MatrixRotateZ(GetTime() * 100.0f * DEG2RAD);
+            color = BLUE;
         }
+        else if (scene == 6)
+        {
+            matrix = MatrixRotateZ(GetTime() * 100.0f * DEG2RAD) * MatrixTranslate(0.0f, 0.0f, 3.0f);
+            color = BLUE;
+        }
+        else if (scene == 7)
+        {
+            matrix = MatrixTranslate(0.0f, 0.0f, 3.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD);
+            color = MAGENTA;
+        }
+        else if (scene == 8)
+        {
+            float s = (sinf(GetTime()) * 0.5f + 0.5f) * 5.0f;
+            matrix = MatrixScale(s, s, s) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD) * MatrixTranslate(3.0f, 0.0f, 0.0f);
+            color = MAROON;
+        }
+        else if (scene == 9)
+        {
+            float s = (sinf(GetTime()) * 0.5f + 0.5f) * 5.0f;
+            matrix = MatrixTranslate(3.0f, 0.0f, 0.0f) * MatrixRotateY(GetTime() * 100.0f * DEG2RAD) * MatrixScale(s, s, s);
+            color = VIOLET;
+        }
+        material.maps[MATERIAL_MAP_DIFFUSE].color = color;
 
         BeginDrawing();
         ClearBackground(WHITE);
             BeginMode3D(camera);
             DrawGrid(10, 10);
-            DrawCube(Vector3Zeros, 1.0f, 1.0f, 1.0f, RED);
+            DrawLine3D(Vector3Zeros, Vector3UnitX * 25.0f, RED);
+            DrawLine3D(Vector3Zeros, Vector3UnitY * 25.0f, GREEN);
+            DrawLine3D(Vector3Zeros, Vector3UnitZ * 25.0f, BLUE);
+            DrawMesh(mesh, material, matrix);
             EndMode3D();
         EndDrawing();
     }
