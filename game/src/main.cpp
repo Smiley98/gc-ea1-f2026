@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "raymath.h"
+#include "rcamera.h"
 #include "raygui.h"
 
 int main()
@@ -14,41 +15,23 @@ int main()
     Vector2 ball_pos = { 100.0f, 400.0f };
     Vector2 ball_vel = Vector2UnitX * 250.0f;
     Color ball_color = RED;
+
+    Camera camera;
+    camera.position = { 6.0f, 4.0f, 8.0f };
+    camera.target = Vector3Zeros;
+    camera.up = Vector3UnitY;
+    camera.fovy = 90.0f;
+    camera.projection = CAMERA_PERSPECTIVE;
+
+    //DisableCursor();
     while (!WindowShouldClose())
     {
+        // Update works better when calling DisableCursor() prior
+        //UpdateCamera(&camera, CAMERA_FREE);
+
         if (IsKeyPressed(KEY_TAB))
         {
             ++scene %= 6;
-            if (scene == 0)
-            {
-                ball_color = RED;
-                ball_pos = { 100.0f, 400.0f };
-                ball_vel = Vector2UnitX * 250.0f;
-            }
-            else if (scene == 1)
-            {
-                ball_color = GREEN;
-                ball_pos = { 400.0f, 100.0f };
-                ball_vel = Vector2UnitY * 250.0f;
-            }
-            else if (scene == 2)
-            {
-                ball_color = BLUE;
-            }
-            else if (scene == 3)
-            {
-                ball_color = PURPLE;
-            }
-            else if (scene == 4)
-            {
-                ball_color = ORANGE;
-            }
-            else if (scene == 5)
-            {
-                ball_color = SKYBLUE;
-                ball_vel = Vector2Normalize(Vector2UnitX + Vector2UnitY * 0.5f) * 250.0f;
-                ball_pos = { 400.0f, 400.0f };
-            }
         }
 
         float dt = GetFrameTime();
@@ -87,8 +70,10 @@ int main()
 
         BeginDrawing();
         ClearBackground(WHITE);
-        DrawCircleV(ball_pos, ball_radius, ball_color);
-        if (scene == 5) DrawText("DVD", ball_pos.x - ball_radius, ball_pos.y - 10, 20, DARKBLUE);
+            BeginMode3D(camera);
+            DrawGrid(10, 10);
+            DrawCube(Vector3Zeros, 1.0f, 1.0f, 1.0f, RED);
+            EndMode3D();
         EndDrawing();
     }
 
