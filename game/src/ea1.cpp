@@ -60,6 +60,9 @@ struct Collider
     };
 };
 
+struct Entity;
+using CollisionCallback = void(*)(Entity* self, Entity* other);
+
 struct Entity
 {
     Vector2 pos;
@@ -77,6 +80,8 @@ struct Entity
     bool destroy;
 
     Collider collider;
+    CollisionCallback on_collision;
+
     bool collision;
 };
 

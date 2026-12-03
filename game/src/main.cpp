@@ -40,13 +40,23 @@ void AppDrawForces(const Forces& forces);
 
 void AppReset(int state, ColliderTest* collider_test, BallPit* ball_pit, Forces* forces);
 
+void OnCollisionBall(Entity* self, Entity* other)
+{
+    Color color = BLANK;
+    color.r = GetRandomValue(0, 255);
+    color.g = GetRandomValue(0, 255);
+    color.b = GetRandomValue(0, 255);
+    color.a = 255;
+    self->color = color;
+}
+
 int main()
 {
     InitWindow(800, 800, "Game");
     InitAudioDevice();
     SetTargetFPS(60);
 
-    int state = APP_STATE_FORCES;
+    int state = APP_STATE_BALL_PIT;
     BallPit ball_pit{};
     ColliderTest collider_test{};
     Forces forces{};
@@ -128,6 +138,7 @@ void AppUpdateBallPit(BallPit* ball_pit)
         ball.color.g = GetRandomValue(0, 255);
         ball.color.b = GetRandomValue(0, 255);
         ball.color.a = 255;
+        ball.on_collision = OnCollisionBall;
         balls.push_back(ball);
     }
 
@@ -137,11 +148,17 @@ void AppUpdateBallPit(BallPit* ball_pit)
 
         if (ball.pos.x + ball.collider.circle.radius >= GetScreenWidth() ||
             ball.pos.x - ball.collider.circle.radius <= 0.0f)
+        {
             ball.vel.x *= -1.0f;
+            ball.on_collision(&ball, nullptr);
+        }
 
         if (ball.pos.y + ball.collider.circle.radius >= GetScreenHeight() ||
             ball.pos.y - ball.collider.circle.radius <= 0.0f)
+        {
             ball.vel.y *= -1.0f;
+            ball.on_collision(&ball, nullptr);
+        }
     }
 
     // Optimization to avoid copying 127 elements: swap last with first, then remove last!
@@ -169,6 +186,14 @@ void AppUpdateBallPit(BallPit* ball_pit)
 
                 a.vel *= -1.0f;
                 b.vel *= -1.0f;
+
+                // Uncomment to change ball colour when balls collider
+                // (Correct way to do this would be use WorldDetectCollisions and WorldResolveCollisions with planes)
+                //if (a.on_collision != nullptr)
+                //    a.on_collision(&a, &b);
+                //
+                //if (b.on_collision != nullptr)
+                //    b.on_collision(&b, &a);
             }
         }
     }

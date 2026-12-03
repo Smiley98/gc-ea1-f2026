@@ -66,4 +66,17 @@ void WorldResolveCollisions(std::vector<EntityHit> hits)
             hit.a->pos += hit.mtv;
         }
     }
+
+    for (EntityHit hit : hits)
+    {
+        if (hit.a->on_collision != nullptr)
+        {
+            hit.a->on_collision(hit.a, hit.b);
+        }
+
+        if (hit.b->on_collision != nullptr)
+        {
+            hit.b->on_collision(hit.b, hit.a);
+        }
+    }
 }
